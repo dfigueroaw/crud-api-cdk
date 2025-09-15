@@ -1,0 +1,13 @@
+{
+  "docker_image": "usuario/mi-app:latest",
+  "vpc_id": "vpc-xxxxxxxxxxxxxxxxx",
+  "subnet_ids": [
+    "subnet-xxxxxxxxxxxxxxxxx",
+    "subnet-xxxxxxxxxxxxxxxxx",
+    "subnet-xxxxxxxxxxxxxxxxx"
+  ],
+  "labrole_arn": "arn:aws:iam::123456789012:role/MiRole",
+  "container_cpu": "256",
+  "container_memory": "512"
+}
+

@@ -1,58 +1,87 @@
+# CrudApiStack - ECS Fargate API
 
-# Welcome to your CDK Python project!
+Este proyecto despliega una API CRUD en **AWS ECS Fargate** usando **AWS CDK (Python)**. La API corre en un contenedor Docker que puede provenir de **DockerHub**. La infraestructura incluye:
 
-This is a blank project for CDK development with Python.
+- **ECS Cluster**
+- **Fargate Task y Service**
+- **Log Group en CloudWatch**
+- **Security Group** para exponer el puerto 3000
+- **VPC y subnets** existentes
 
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
+---
 
-This project is set up like a standard Python project.  The initialization
-process also creates a virtualenv within this project, stored under the `.venv`
-directory.  To create the virtualenv it assumes that there is a `python3`
-(or `python` for Windows) executable in your path with access to the `venv`
-package. If for any reason the automatic creation of the virtualenv fails,
-you can create the virtualenv manually.
+## Requisitos
 
-To manually create a virtualenv on MacOS and Linux:
+- Python 3.10+  
+- AWS CDK 2.x
+- AWS CLI configurado con perfil de acceso  
+- Cuenta de DockerHub con imagen de la API
 
-```
-$ python3 -m venv .venv
-```
+---
 
-After the init process completes and the virtualenv is created, you can use the following
-step to activate your virtualenv.
+## Instalación
 
-```
-$ source .venv/bin/activate
-```
+1. Clona el repositorio:
 
-If you are a Windows platform, you would activate the virtualenv like this:
-
-```
-% .venv\Scripts\activate.bat
+```bash
+git clone https://github.com/dfigueroaw/crud-api-cdk.git
+cd crud-api-cdk
 ```
 
-Once the virtualenv is activated, you can install the required dependencies.
+2. Crea un entorno virtual:
 
-```
-$ pip install -r requirements.txt
-```
-
-At this point you can now synthesize the CloudFormation template for this code.
-
-```
-$ cdk synth
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-To add additional dependencies, for example other CDK libraries, just add
-them to your `setup.py` file and rerun the `pip install -r requirements.txt`
-command.
+3. Configurar las variables:
 
-## Useful commands
+Crea un archivo `config.json` y completa las variables siguiendo el esquema del `config.example.json`.
 
- * `cdk ls`          list all stacks in the app
- * `cdk synth`       emits the synthesized CloudFormation template
- * `cdk deploy`      deploy this stack to your default AWS account/region
- * `cdk diff`        compare deployed stack with current state
- * `cdk docs`        open CDK documentation
+---
 
-Enjoy!
+## Bootstrap de CDK
+
+Antes de desplegar, bootstrap tu entorno AWS con tu rol:
+
+```bash
+cdk bootstrap -r "arn:aws:iam::<your-aws-account-id>:role/<your-existing-role>" --profile "<your-profile-name>" -- template <your-template>
+```
+
+En caso de estar utilizando AWS Academy, en [este enlace](https://gist.github.com/zrierc/541fea845980b7d4887c349d4f0efe71) se puede encontrar más información.
+
+---
+
+## Despliegue
+
+Para desplegar la stack:
+
+```bash
+cdk deploy --require-approval never --role-arn arn:aws:iam::<account-id>:role/<LabRole>
+```
+
+Esto creará el ECS Cluster, Task Definition, Service y Security Group.
+
+---
+
+## Prueba
+
+La API está expuesta en el puerto 3000 de las subnets públicas asignadas.
+   Si asignaste **IP pública**, podrás acceder desde tu navegador o `curl`:
+
+```bash
+curl http://<public-ip>:3000
+```
+
+---
+
+## Limpieza
+
+Para eliminar la stack y todos los recursos creados:
+
+```bash
+cdk destroy --role-arn arn:aws:iam::<account-id>:role/<LabRole>
+```
+
